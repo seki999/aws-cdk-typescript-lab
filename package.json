@@ -5,7 +5,14 @@
     "build": "tsc",
     "watch": "tsc -w",
     "test": "jest",
-    "cdk": "cdk"
+    "cdk": "cdk",
+    "synth": "npm run build && cdk synth",
+    "synth:infra": "npm run build && cdk synth -c appMode=infra",
+    "synth:pipeline": "npm run build && cdk synth -c appMode=pipeline",
+    "diff": "npm run build && cdk diff",
+    "deploy:pipeline": "npm run build && cdk deploy -c appMode=pipeline",
+    "deploy:infra": "npm run build && cdk deploy -c appMode=infra"
+
   },
   "devDependencies": {
     "@types/jest": "^30",

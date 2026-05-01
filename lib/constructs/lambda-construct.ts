@@ -16,16 +16,24 @@ export class LambdaConstruct extends Construct {
   constructor(scope: Construct, id: string, props: LambdaConstructProps) {
     super(scope, id);
 
+    const functionName = 'aws-cdk-typescript-lab-hello-function';
+
+    const helloFunctionLogGroup = new logs.LogGroup(
+      this,
+      'HelloFunctionLogGroup',
+      {
+        logGroupName: `/aws/lambda/${functionName}`,
+        retention: logs.RetentionDays.ONE_WEEK,
+        removalPolicy: RemovalPolicy.DESTROY,
+      },
+    );
+
     this.helloFunction = new lambda.Function(this, 'HelloFunction', {
-      functionName: 'aws-cdk-typescript-lab-hello-function',
+      functionName,
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'index.handler',
       timeout: Duration.seconds(10),
 
-      /**
-       * 学习用：直接 inline code。
-       * 以后正式项目建议改成 lambda.Code.fromAsset('lambda/hello')
-       */
       code: lambda.Code.fromInline(`
         exports.handler = async function(event) {
           console.log("event:", JSON.stringify(event));
@@ -38,20 +46,13 @@ export class LambdaConstruct extends Construct {
         };
       `),
 
-      /**
-       * 放到 private-app isolated subnet。
-       * 注意：放进 VPC 后，如果没有 NAT/VPC Endpoint，
-       * Lambda 不能直接访问公网。
-       */
       vpc: props.vpc,
       vpcSubnets: {
         subnetGroupName: 'private-app',
       },
       securityGroups: [props.lambdaSecurityGroup],
 
-      logRetention: logs.RetentionDays.ONE_WEEK,
+      logGroup: helloFunctionLogGroup,
     });
-
-    this.helloFunction.applyRemovalPolicy(RemovalPolicy.DESTROY);
   }
 }
